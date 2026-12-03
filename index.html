@@ -1,1159 +1,524 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VisionVerse Pro - الذكاء البصري التفاعلي</title>
-    
-    <style>
-        /* ============================================================
-           VISIONVERSE PRO - CSS
-           ============================================================ */
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: #0a0e17;
-            color: #e8edf5;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            user-select: none;
-        }
-        
-        /* Loading Screen */
-        #loader {
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            background: #0a0e17;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.8s ease;
-        }
-        
-        #loader.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-        
-        #loader .logo {
-            font-size: 48px;
-            font-weight: 800;
-            background: linear-gradient(135deg, #00d4ff, #7b2ffc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 12px;
-        }
-        
-        #loader .sub {
-            color: #8a9bb5;
-            font-size: 13px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            margin-bottom: 24px;
-        }
-        
-        #loader .bar {
-            width: 280px;
-            height: 3px;
-            background: rgba(255,255,255,0.06);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        
-        #loader .bar-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #00d4ff, #7b2ffc);
-            transition: width 0.3s ease;
-        }
-        
-        #loader .percent {
-            color: #8a9bb5;
-            font-size: 13px;
-            margin-top: 10px;
-        }
-        
-        /* Permission Overlay */
-        #permission {
-            position: fixed;
-            inset: 0;
-            z-index: 99998;
-            background: rgba(10,14,23,0.95);
-            backdrop-filter: blur(20px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        
-        #permission.hidden {
-            display: none;
-        }
-        
-        #permission .card {
-            background: rgba(20,27,43,0.9);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 24px;
-            padding: 40px;
-            max-width: 480px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-        }
-        
-        #permission .icon {
-            font-size: 56px;
-            margin-bottom: 12px;
-        }
-        
-        #permission h1 {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        
-        #permission h1 span {
-            background: linear-gradient(135deg, #00d4ff, #7b2ffc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        #permission p {
-            color: #8a9bb5;
-            font-size: 15px;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-        
-        #permission .features {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        
-        #permission .features .item {
-            background: rgba(255,255,255,0.03);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            color: #8a9bb5;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        #permission .btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: linear-gradient(135deg, #00d4ff, #7b2ffc);
-            color: white;
-        }
-        
-        #permission .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(0,212,255,0.3);
-        }
-        
-        #permission .btn-secondary {
-            background: transparent;
-            color: #8a9bb5;
-            border: 1px solid rgba(255,255,255,0.06);
-            margin-top: 8px;
-        }
-        
-        #permission .btn-secondary:hover {
-            border-color: #00d4ff;
-            color: #e8edf5;
-        }
-        
-        /* Main App */
-        #app-container {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            display: none;
-        }
-        
-        #app-container.active {
-            display: block;
-        }
-        
-        #camera-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            background: #000;
-        }
-        
-        #camera-layer video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transform: scaleX(-1);
-        }
-        
-        #overlay-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            pointer-events: none;
-        }
-        
-        /* HUD */
-        #hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 10;
-            pointer-events: none;
-        }
-        
-        .hud-top {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 16px;
-            background: linear-gradient(180deg, rgba(10,14,23,0.8) 0%, transparent 100%);
-        }
-        
-        .hud-badge {
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 10px;
-            padding: 6px 12px;
-            font-size: 12px;
-            color: #8a9bb5;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            pointer-events: auto;
-        }
-        
-        .hud-badge .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        
-        .hud-badge .dot.active {
-            background: #00d4ff;
-            box-shadow: 0 0 12px rgba(0,212,255,0.4);
-            animation: pulse-dot 2s ease-in-out infinite;
-        }
-        
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.8); }
-        }
-        
-        /* Gesture Indicator */
-        #gesture-indicator {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(20,27,43,0.9);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 50px;
-            padding: 10px 24px;
-            z-index: 20;
-            pointer-events: none;
-            opacity: 0;
-            transition: all 0.4s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-        }
-        
-        #gesture-indicator.visible {
-            opacity: 1;
-        }
-        
-        #gesture-indicator .icon {
-            font-size: 22px;
-        }
-        
-        #gesture-indicator .label {
-            font-size: 13px;
-            font-weight: 500;
-        }
-        
-        #gesture-indicator .confidence {
-            font-size: 11px;
-            color: #8a9bb5;
-            background: rgba(0,0,0,0.3);
-            padding: 2px 10px;
-            border-radius: 20px;
-        }
-        
-        /* Toast */
-        #toast-container {
-            position: fixed;
-            bottom: 90px;
-            right: 16px;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            pointer-events: none;
-        }
-        
-        .toast {
-            background: rgba(20,27,43,0.9);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 12px;
-            padding: 12px 16px;
-            min-width: 200px;
-            max-width: 340px;
-            pointer-events: auto;
-            animation: slideIn 0.4s ease forwards;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-        }
-        
-        .toast.success { border-left: 3px solid #00b894; }
-        .toast.error { border-left: 3px solid #ff6b6b; }
-        .toast.warning { border-left: 3px solid #ffd93d; }
-        .toast.info { border-left: 3px solid #00d4ff; }
-        
-        .toast .title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
-        .toast .message { font-size: 12px; color: #8a9bb5; }
-        
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(40px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            #permission .card { padding: 28px 20px; }
-            #permission .features { grid-template-columns: 1fr; }
-            #permission h1 { font-size: 22px; }
-            .hud-badge { font-size: 10px; padding: 4px 10px; }
-            #gesture-indicator { padding: 8px 16px; bottom: 20px; }
-            #gesture-indicator .icon { font-size: 18px; }
-            #gesture-indicator .label { font-size: 11px; }
-        }
-        
-        /* Fallback message when camera fails */
-        #fallback-message {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 5;
-            text-align: center;
-            color: #8a9bb5;
-            display: none;
-        }
-        
-        #fallback-message .icon { font-size: 48px; margin-bottom: 12px; }
-        #fallback-message h3 { color: #e8edf5; margin-bottom: 8px; }
-        #fallback-message p { font-size: 14px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>VisionVerse Pro - الذكاء البصري</title>
+<style>
+:root{--bg:#070b14;--panel:rgba(14,20,34,.88);--line:rgba(255,255,255,.1);--txt:#e8eefc;--dim:#8d9bbd;--acc:#38e1c6;--acc2:#6c8cff;--car:#ffb020;--per:#38e1c6;--bad:#ff5d6c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;z-index:5}
+#top h1{min-width:0;font-size:15px;margin:0;font-weight:800;letter-spacing:.3px;flex:1;display:flex;align-items:center;gap:8px}
+#top h1 b{color:var(--acc)}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}.dot.rec{background:var(--bad);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+#stage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden;border-radius:18px;margin:0 8px;border:1px solid var(--line);touch-action:none}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;background:#000}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#grid{position:absolute;inset:0;pointer-events:none;display:none;background-image:linear-gradient(to right,rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.25) 1px,transparent 1px);background-size:33.333% 33.333%}
+#hud{position:absolute;top:10px;inset-inline:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#hud .chip{background:rgba(7,11,20,.7);backdrop-filter:blur(6px)}
+#counts{position:absolute;bottom:10px;inset-inline:10px;display:flex;gap:8px;pointer-events:none}
+.cnt{flex:1;padding:8px 10px;border-radius:14px;background:rgba(7,11,20,.72);backdrop-filter:blur(6px);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.cnt b{font-size:22px;font-variant-numeric:tabular-nums}
+.cnt.p b{color:var(--per)}.cnt.c b{color:var(--car)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#dock{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.btn{width:52px;height:52px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.9)}.btn.on{background:var(--acc);color:#04120f;border-color:var(--acc)}
+.btn.big{width:68px;height:68px;background:#fff;color:#000;border:4px solid rgba(255,255,255,.35)}
+.btn.big.rec{background:var(--bad);color:#fff}
+.lbl{font-size:10px;color:var(--dim);text-align:center;margin-top:3px}
+.col{display:flex;flex-direction:column;align-items:center}
+#sheet{position:fixed;inset-inline:0;bottom:0;max-height:62vh;background:var(--panel);backdrop-filter:blur(16px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s ease;z-index:20;display:flex;flex-direction:column}
+#sheet.open{transform:none}
+#tabs{display:flex;gap:4px;padding:10px 10px 6px;overflow-x:auto;scrollbar-width:none}
+#tabs button{padding:8px 14px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.06);white-space:nowrap}
+#tabs button.on{background:var(--acc2);color:#fff}
+#pane{overflow-y:auto;padding:8px 14px calc(18px + env(safe-area-inset-bottom))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}
+.row small{color:var(--dim);display:block;font-size:11px}
+input[type=range]{width:46%;accent-color:var(--acc)}
+.sw{width:46px;height:26px;border-radius:99px;background:#334;position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{inset-inline-start:23px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:8px 0}
+.tile{padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.06);font-size:12px;text-align:center;border:1px solid transparent}
+.tile.on{border-color:var(--acc);background:rgba(56,225,198,.14)}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:99px;padding:3px}
+.seg button{padding:6px 12px;border-radius:99px;font-size:12px}.seg button.on{background:var(--acc2);color:#fff}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat div{background:rgba(255,255,255,.06);padding:12px;border-radius:14px;font-size:12px;color:var(--dim)}
+.stat b{display:block;font-size:22px;color:var(--txt);font-variant-numeric:tabular-nums}
+#log{font-size:12px;color:var(--dim);max-height:140px;overflow:auto;margin-top:8px}
+#log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.act{width:100%;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);margin-top:8px;font-size:14px}
+#start{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#10203a,#070b14 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#start h2{font-size:30px;margin:0}#start h2 b{color:var(--acc)}
+#start p{color:var(--dim);max-width:340px;line-height:1.7;margin:0;font-size:14px}
+#go{padding:16px 40px;border-radius:99px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04120f;font-weight:800;font-size:17px}
+#err{color:var(--bad);font-size:13px;max-width:340px;min-height:18px}
+.logo{width:84px;height:84px;border-radius:26px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;color:#04120f}
+.logo svg{width:46px;height:46px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:13px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
 </head>
 <body>
-    
-    <!-- Loading Screen -->
-    <div id="loader">
-        <div class="logo">✦ VisionVerse</div>
-        <div class="sub">جاري التحميل...</div>
-        <div class="bar"><div class="bar-fill" id="loadBar"></div></div>
-        <div class="percent" id="loadPercent">0%</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="f-thermal"><feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0.1 0.9 1 1"/><feFuncG type="table" tableValues="0 0 0.2 0.9 1"/><feFuncB type="table" tableValues="0.3 0.8 0.2 0 0.8"/></feComponentTransfer></filter>
+<filter id="f-edge"><feColorMatrix type="saturate" values="0"/><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/></filter>
+<filter id="f-night"><feColorMatrix type="matrix" values="0 0 0 0 0  0.2 1.1 0.2 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+</defs>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 7h13l-3-3M21 17H8l3 3M3 7v0M21 17v0"/><path d="M16 7a5 5 0 0 1 0 0"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+
+<div id="start">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.2"><use href="#i-eye"/></svg></div>
+  <h2>Vision<b>Verse</b> Pro</h2>
+  <p>كاميرا ذكية تكتشف الناس والعربيات لايف داخل المتصفح، بدون سيرفر وبدون رفع أي صورة. كل المعالجة على جهازك.</p>
+  <button id="go">تشغيل الكاميرا</button>
+  <div id="err"></div>
+</div>
+
+<div id="app">
+  <div id="top">
+    <h1>Vision<b>Verse</b> Pro</h1>
+    <span class="chip"><span class="dot" id="dCam"></span><span id="tCam">الكاميرا</span></span>
+    <span class="chip" id="fps">0 FPS</span>
+  </div>
+  <div id="stage">
+    <video id="video" autoplay playsinline muted></video>
+    <div id="grid"></div>
+    <canvas id="ov"></canvas>
+    <div id="hud"><span class="chip" id="hModel">النموذج: لم يبدأ</span><span class="chip" id="hRec" style="display:none"><span class="dot rec"></span><span id="tRec">00:00</span></span><span class="chip" id="hMot" style="display:none">حركة</span></div>
+    <div id="counts">
+      <div class="cnt p"><span>أشخاص</span><b id="nP">0</b></div>
+      <div class="cnt c"><span>مركبات</span><b id="nC">0</b></div>
     </div>
-    
-    <!-- Permission Overlay -->
-    <div id="permission">
-        <div class="card">
-            <div class="icon">👁️</div>
-            <h1>Vision<span>Verse</span></h1>
-            <p>منصة تفاعلية تعتمد على الذكاء البصري لتتبع جسمك ويديك</p>
-            <div class="features">
-                <div class="item">🧑 تتبع الجسم الكامل</div>
-                <div class="item">✋ تتبع الأصابع</div>
-                <div class="item">🎮 ألعاب تفاعلية</div>
-                <div class="item">🎨 رسم ثلاثي الأبعاد</div>
-            </div>
-            <button class="btn" id="btnStart">🚀 تشغيل الكاميرا</button>
-            <button class="btn btn-secondary" id="btnMouse">🖱 استخدام الماوس بدلاً من الكاميرا</button>
-        </div>
-    </div>
-    
-    <!-- Main App -->
-    <div id="app-container">
-        <div id="camera-layer">
-            <video id="video" autoplay playsinline></video>
-        </div>
-        
-        <canvas id="overlay-canvas"></canvas>
-        
-        <div id="fallback-message">
-            <div class="icon">📷</div>
-            <h3>الكاميرا غير متاحة</h3>
-            <p>الرجاء السماح بالوصول إلى الكاميرا أو استخدام الماوس</p>
-        </div>
-        
-        <div id="hud">
-            <div class="hud-top">
-                <div>
-                    <span class="hud-badge">
-                        <span class="dot active" id="statusDot"></span>
-                        <span id="statusText">جاري التتبع</span>
-                    </span>
-                    <span class="hud-badge" style="margin-left:6px;">
-                        👤 <span id="personCount">0</span>
-                    </span>
-                </div>
-                <div>
-                    <span class="hud-badge" id="fpsDisplay">⚡ 0 FPS</span>
-                    <span class="hud-badge" style="margin-left:6px;" id="modeDisplay">🎯 تفاعل</span>
-                </div>
-            </div>
-        </div>
-        
-        <div id="gesture-indicator">
-            <span class="icon" id="gestureIcon">✋</span>
-            <span class="label" id="gestureLabel">يد مكتشفة</span>
-            <span class="confidence" id="gestureConfidence">92%</span>
-        </div>
-        
-        <div id="toast-container"></div>
-    </div>
-    
-    <!-- ============================================================
-         JAVASCRIPT - FIXED AND WORKING
-         ============================================================ -->
-    <script>
-        (function() {
-            'use strict';
-            
-            // =============================================================
-            // DOM REFS
-            // =============================================================
-            
-            var $ = function(id) { return document.getElementById(id); };
-            var loader = $('loader');
-            var loadBar = $('loadBar');
-            var loadPercent = $('loadPercent');
-            var permission = $('permission');
-            var appContainer = $('app-container');
-            var video = $('video');
-            var canvas = $('overlay-canvas');
-            var ctx = canvas.getContext('2d');
-            var statusText = $('statusText');
-            var statusDot = $('statusDot');
-            var fpsDisplay = $('fpsDisplay');
-            var personCount = $('personCount');
-            var modeDisplay = $('modeDisplay');
-            var gestureIndicator = $('gesture-indicator');
-            var gestureIcon = $('gestureIcon');
-            var gestureLabel = $('gestureLabel');
-            var gestureConfidence = $('gestureConfidence');
-            var toastContainer = $('toast-container');
-            var fallbackMessage = $('fallback-message');
-            
-            // =============================================================
-            // STATE
-            // =============================================================
-            
-            var state = {
-                running: false,
-                cameraReady: false,
-                fps: 0,
-                frameCount: 0,
-                mode: 'interaction',
-                persons: 0,
-                gestures: [],
-                landmarks: null
-            };
-            
-            // =============================================================
-            // TOAST SYSTEM
-            // =============================================================
-            
-            function showToast(title, message, type) {
-                type = type || 'info';
-                var el = document.createElement('div');
-                el.className = 'toast ' + type;
-                el.innerHTML = '<div class="title">' + title + '</div><div class="message">' + message + '</div>';
-                toastContainer.appendChild(el);
-                setTimeout(function() {
-                    el.style.opacity = '0';
-                    el.style.transform = 'translateX(40px)';
-                    setTimeout(function() { el.remove(); }, 400);
-                }, 3000);
-            }
-            
-            // =============================================================
-            // LOADING
-            // =============================================================
-            
-            function updateLoading(percent) {
-                var p = Math.min(percent, 100);
-                loadBar.style.width = p + '%';
-                loadPercent.textContent = Math.round(p) + '%';
-            }
-            
-            // =============================================================
-            // CAMERA MANAGER
-            // =============================================================
-            
-            function CameraManager(videoElement) {
-                this.video = videoElement;
-                this.stream = null;
-                this.ready = false;
-            }
-            
-            CameraManager.prototype.init = function() {
-                var self = this;
-                return new Promise(function(resolve, reject) {
-                    updateLoading(10);
-                    var constraints = {
-                        video: {
-                            width: { ideal: 640 },
-                            height: { ideal: 480 },
-                            facingMode: 'user'
-                        },
-                        audio: false
-                    };
-                    
-                    navigator.mediaDevices.getUserMedia(constraints)
-                        .then(function(stream) {
-                            self.stream = stream;
-                            self.video.srcObject = stream;
-                            return self.video.play();
-                        })
-                        .then(function() {
-                            self.ready = true;
-                            updateLoading(40);
-                            showToast('✅', 'الكاميرا جاهزة', 'success');
-                            resolve(true);
-                        })
-                        .catch(function(e) {
-                            console.error('Camera error:', e);
-                            showToast('❌', 'تعذر تشغيل الكاميرا', 'error');
-                            fallbackMessage.style.display = 'block';
-                            resolve(false);
-                        });
-                });
-            };
-            
-            CameraManager.prototype.getFrame = function() {
-                if (this.ready && this.video.readyState === 4) {
-                    return this.video;
-                }
-                return null;
-            };
-            
-            CameraManager.prototype.destroy = function() {
-                if (this.stream) {
-                    this.stream.getTracks().forEach(function(t) { t.stop(); });
-                }
-                this.ready = false;
-            };
-            
-            // =============================================================
-            // VISION ENGINE - SIMULATED
-            // =============================================================
-            
-            function VisionEngine() {
-                this.ready = false;
-                this.lastLandmarks = null;
-                this.time = 0;
-            }
-            
-            VisionEngine.prototype.init = function() {
-                var self = this;
-                return new Promise(function(resolve) {
-                    updateLoading(50);
-                    setTimeout(function() {
-                        self.ready = true;
-                        updateLoading(70);
-                        resolve(true);
-                    }, 600);
-                });
-            };
-            
-            VisionEngine.prototype.processFrame = function(video) {
-                if (!this.ready) return null;
-                
-                this.time += 0.02;
-                
-                var w = 640, h = 480;
-                var centerX = w / 2 + Math.sin(this.time * 0.3) * 30;
-                var centerY = h / 2 + 20 + Math.sin(this.time * 0.5) * 10;
-                
-                // Pose landmarks (33 points)
-                var pose = [];
-                for (var i = 0; i < 33; i++) {
-                    var angle = (i / 33) * Math.PI * 2 + this.time * 0.1;
-                    var radius = 40 + Math.sin(this.time + i) * 15;
-                    pose.push({
-                        x: centerX + Math.cos(angle) * radius * 0.6,
-                        y: centerY + Math.sin(angle) * radius * 0.5,
-                        z: Math.sin(this.time + i * 0.5) * 10,
-                        visibility: 0.7 + Math.sin(this.time + i) * 0.2
-                    });
-                }
-                
-                // Hands (21 points each)
-                var hands = [];
-                for (var h = 0; h < 2; h++) {
-                    var hand = [];
-                    var hx = centerX + (h === 0 ? -80 : 80) + Math.sin(this.time + h) * 15;
-                    var hy = centerY + 30 + Math.cos(this.time * 0.7 + h) * 15;
-                    for (var j = 0; j < 21; j++) {
-                        var a = (j / 21) * Math.PI * 1.5 - 0.3;
-                        var r = 12 + (j / 21) * 22;
-                        hand.push({
-                            x: hx + Math.cos(a + this.time * 0.2) * r * 0.6,
-                            y: hy + Math.sin(a + this.time * 0.2) * r * 0.5,
-                            z: Math.sin(this.time + j * 0.3) * 8
-                        });
-                    }
-                    hands.push(hand);
-                }
-                
-                // Face (simplified)
-                var face = [];
-                for (var k = 0; k < 468; k++) {
-                    var ang = (k / 468) * Math.PI * 2 + this.time * 0.05;
-                    var rad = 35 + Math.sin(this.time + k * 0.1) * 10;
-                    face.push({
-                        x: centerX + Math.cos(ang) * rad * 0.4,
-                        y: centerY - 20 + Math.sin(ang) * rad * 0.4,
-                        z: Math.sin(this.time + k * 0.2) * 5
-                    });
-                }
-                
-                // Detect gestures
-                var gestures = this.detectGestures(hands);
-                
-                var landmarks = {
-                    pose: pose,
-                    hands: hands,
-                    face: face,
-                    gestures: gestures,
-                    persons: 1,
-                    timestamp: Date.now(),
-                    confidence: 0.75 + Math.sin(this.time) * 0.15
-                };
-                
-                this.lastLandmarks = landmarks;
-                return landmarks;
-            };
-            
-            VisionEngine.prototype.detectGestures = function(hands) {
-                var gestures = [];
-                if (!hands || hands.length === 0) return gestures;
-                
-                var hand = hands[0];
-                if (hand.length < 21) return gestures;
-                
-                var thumb = hand[4];
-                var index = hand[8];
-                var middle = hand[12];
-                var ring = hand[16];
-                var pinky = hand[20];
-                var wrist = hand[0];
-                
-                var indexUp = (index.y - wrist.y) < -30;
-                var middleUp = (middle.y - wrist.y) < -30;
-                var ringUp = (ring.y - wrist.y) < -25;
-                var pinkyUp = (pinky.y - wrist.y) < -20;
-                var thumbOut = Math.abs(thumb.x - wrist.x) > 40;
-                
-                var pinchDist = Math.sqrt(
-                    Math.pow(thumb.x - index.x, 2) +
-                    Math.pow(thumb.y - index.y, 2)
-                );
-                
-                if (indexUp && !middleUp && !ringUp && !pinkyUp) {
-                    gestures.push({ type: 'POINT', confidence: 0.8, data: 'point' });
-                } else if (indexUp && middleUp && ringUp && pinkyUp && thumbOut) {
-                    gestures.push({ type: 'OPEN_HAND', confidence: 0.85, data: 'open' });
-                } else if (pinchDist < 25) {
-                    gestures.push({ type: 'PINCH', confidence: 0.9, data: 'pinch' });
-                } else if (!indexUp && !middleUp && !ringUp && !pinkyUp) {
-                    gestures.push({ type: 'FIST', confidence: 0.75, data: 'fist' });
-                }
-                
-                // Hand position
-                if (hand[0].x < 200) {
-                    gestures.push({ type: 'HAND_LEFT', confidence: 0.7, data: 'left' });
-                } else if (hand[0].x > 440) {
-                    gestures.push({ type: 'HAND_RIGHT', confidence: 0.7, data: 'right' });
-                }
-                
-                return gestures;
-            };
-            
-            // =============================================================
-            // GESTURE ENGINE
-            // =============================================================
-            
-            function GestureEngine() {
-                this.active = null;
-                this.history = [];
-            }
-            
-            GestureEngine.prototype.process = function(landmarks) {
-                if (!landmarks || !landmarks.gestures) return [];
-                
-                var gestures = landmarks.gestures;
-                this.history.push(gestures);
-                if (this.history.length > 30) this.history.shift();
-                
-                // Get highest confidence gesture
-                var best = null;
-                for (var i = 0; i < gestures.length; i++) {
-                    var g = gestures[i];
-                    if (!best || g.confidence > best.confidence) {
-                        best = g;
-                    }
-                }
-                
-                this.active = best;
-                return gestures;
-            };
-            
-            GestureEngine.prototype.getActive = function() {
-                return this.active;
-            };
-            
-            // =============================================================
-            // DRAWING ENGINE
-            // =============================================================
-            
-            function DrawingEngine(canvasElement) {
-                this.canvas = canvasElement;
-                this.ctx = canvasElement.getContext('2d');
-                this.particles = [];
-                this.time = 0;
-                this.resize();
-            }
-            
-            DrawingEngine.prototype.resize = function() {
-                var rect = this.canvas.parentElement.getBoundingClientRect();
-                var dpr = window.devicePixelRatio || 1;
-                this.canvas.width = rect.width * dpr;
-                this.canvas.height = rect.height * dpr;
-                this.canvas.style.width = rect.width + 'px';
-                this.canvas.style.height = rect.height + 'px';
-                this.ctx.scale(1, 1);
-            };
-            
-            DrawingEngine.prototype.draw = function(landmarks, fps) {
-                var ctx = this.ctx;
-                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                
-                if (!landmarks) {
-                    this.drawNoData(ctx);
-                    return;
-                }
-                
-                this.time += 0.02;
-                var w = this.canvas.width;
-                var h = this.canvas.height;
-                var sx = w / 640;
-                var sy = h / 480;
-                
-                ctx.save();
-                ctx.scale(-1, 1);
-                ctx.translate(-w, 0);
-                
-                // Glow effect
-                var grad = ctx.createRadialGradient(w/2, h/2, 50, w/2, h/2, w * 0.5);
-                grad.addColorStop(0, 'rgba(0, 212, 255, ' + (0.03 + Math.sin(this.time) * 0.015) + ')');
-                grad.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-                
-                // Draw pose
-                this.drawPose(ctx, landmarks.pose, sx, sy);
-                
-                // Draw hands
-                if (landmarks.hands) {
-                    for (var i = 0; i < landmarks.hands.length; i++) {
-                        this.drawHand(ctx, landmarks.hands[i], sx, sy);
-                    }
-                }
-                
-                // Draw face
-                if (landmarks.face) {
-                    this.drawFace(ctx, landmarks.face, sx, sy);
-                }
-                
-                // Update particles
-                this.updateParticles(landmarks);
-                this.drawParticles(ctx);
-                
-                ctx.restore();
-                
-                // Draw FPS
-                ctx.fillStyle = 'rgba(255,255,255,0.3)';
-                ctx.font = '12px monospace';
-                ctx.fillText(fps + ' FPS', 10, 30);
-            };
-            
-            DrawingEngine.prototype.drawNoData = function(ctx) {
-                ctx.fillStyle = 'rgba(255,255,255,0.05)';
-                ctx.font = '16px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('👤 يرجى الوقوف أمام الكاميرا', this.canvas.width/2, this.canvas.height/2);
-            };
-            
-            DrawingEngine.prototype.drawPose = function(ctx, pose, sx, sy) {
-                if (!pose || pose.length < 33) return;
-                
-                var connections = [
-                    [11,12], [11,13], [13,15], [12,14], [14,16],
-                    [11,23], [12,24], [23,24], [23,25], [25,27],
-                    [24,26], [26,28]
-                ];
-                
-                for (var c = 0; c < connections.length; c++) {
-                    var i = connections[c][0];
-                    var j = connections[c][1];
-                    if (pose[i] && pose[j]) {
-                        ctx.beginPath();
-                        ctx.moveTo(pose[i].x * sx, pose[i].y * sy);
-                        ctx.lineTo(pose[j].x * sx, pose[j].y * sy);
-                        ctx.strokeStyle = 'rgba(0, 212, 255, ' + (0.3 + Math.sin(this.time) * 0.1) + ')';
-                        ctx.lineWidth = 2.5;
-                        ctx.shadowColor = 'rgba(0, 212, 255, 0.2)';
-                        ctx.shadowBlur = 10;
-                        ctx.stroke();
-                        ctx.shadowBlur = 0;
-                    }
-                }
-                
-                for (var p = 0; p < pose.length; p++) {
-                    var point = pose[p];
-                    if (!point) continue;
-                    var r = 3 + Math.sin(this.time + point.x) * 1;
-                    ctx.beginPath();
-                    ctx.arc(point.x * sx, point.y * sy, r, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(0, 212, 255, ' + (0.6 + Math.sin(this.time + point.x) * 0.2) + ')';
-                    ctx.shadowColor = 'rgba(0, 212, 255, 0.3)';
-                    ctx.shadowBlur = 12;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
-            };
-            
-            DrawingEngine.prototype.drawHand = function(ctx, hand, sx, sy) {
-                if (!hand || hand.length < 21) return;
-                
-                var connections = [
-                    [0,1],[1,2],[2,3],[3,4],
-                    [5,6],[6,7],[7,8],
-                    [9,10],[10,11],[11,12],
-                    [13,14],[14,15],[15,16],
-                    [17,18],[18,19],[19,20]
-                ];
-                
-                for (var c = 0; c < connections.length; c++) {
-                    var i = connections[c][0];
-                    var j = connections[c][1];
-                    if (hand[i] && hand[j]) {
-                        ctx.beginPath();
-                        ctx.moveTo(hand[i].x * sx, hand[i].y * sy);
-                        ctx.lineTo(hand[j].x * sx, hand[j].y * sy);
-                        ctx.strokeStyle = 'rgba(123, 47, 252, 0.5)';
-                        ctx.lineWidth = 2;
-                        ctx.shadowColor = 'rgba(123, 47, 252, 0.2)';
-                        ctx.shadowBlur = 8;
-                        ctx.stroke();
-                        ctx.shadowBlur = 0;
-                    }
-                }
-                
-                for (var p = 0; p < hand.length; p++) {
-                    var point = hand[p];
-                    var hue = 220 + (p / hand.length) * 40;
-                    var r = p % 4 === 0 ? 4 : 2.5;
-                    ctx.beginPath();
-                    ctx.arc(point.x * sx, point.y * sy, r, 0, Math.PI * 2);
-                    ctx.fillStyle = 'hsla(' + hue + ', 80%, 60%, 0.7)';
-                    ctx.shadowColor = 'hsla(' + hue + ', 80%, 60%, 0.3)';
-                    ctx.shadowBlur = 10;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
-            };
-            
-            DrawingEngine.prototype.drawFace = function(ctx, face, sx, sy) {
-                if (!face || face.length < 468) return;
-                
-                var samples = [0, 33, 133, 155, 154, 153, 145, 144, 163, 7, 61, 146, 91, 181];
-                for (var s = 0; s < samples.length; s++) {
-                    var idx = samples[s];
-                    if (face[idx]) {
-                        ctx.beginPath();
-                        ctx.arc(face[idx].x * sx, face[idx].y * sy, 2, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(255, 217, 61, 0.4)';
-                        ctx.fill();
-                    }
-                }
-            };
-            
-            DrawingEngine.prototype.updateParticles = function(landmarks) {
-                if (landmarks && landmarks.hands) {
-                    for (var h = 0; h < landmarks.hands.length; h++) {
-                        var hand = landmarks.hands[h];
-                        if (hand.length > 8) {
-                            var tip = hand[8];
-                            this.particles.push({
-                                x: tip.x + (Math.random() - 0.5) * 5,
-                                y: tip.y + (Math.random() - 0.5) * 5,
-                                vx: (Math.random() - 0.5) * 2,
-                                vy: (Math.random() - 0.5) * 2 - 1,
-                                life: 1,
-                                maxLife: 40 + Math.random() * 30,
-                                size: 2 + Math.random() * 3,
-                                hue: 180 + Math.random() * 60
-                            });
-                        }
-                    }
-                }
-                
-                for (var i = this.particles.length - 1; i >= 0; i--) {
-                    var p = this.particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.02;
-                    p.life -= 1 / p.maxLife;
-                    if (p.life <= 0 || p.y > 480) {
-                        this.particles.splice(i, 1);
-                    }
-                }
-                
-                if (this.particles.length > 150) {
-                    this.particles.splice(0, this.particles.length - 150);
-                }
-            };
-            
-            DrawingEngine.prototype.drawParticles = function(ctx) {
-                for (var i = 0; i < this.particles.length; i++) {
-                    var p = this.particles[i];
-                    var alpha = p.life * 0.7;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-                    ctx.fillStyle = 'hsla(' + p.hue + ', 80%, 60%, ' + alpha + ')';
-                    ctx.shadowColor = 'hsla(' + p.hue + ', 80%, 60%, ' + (alpha * 0.3) + ')';
-                    ctx.shadowBlur = 8;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                }
-            };
-            
-            // =============================================================
-            // APPLICATION
-            // =============================================================
-            
-            function Application() {
-                this.camera = new CameraManager(video);
-                this.vision = new VisionEngine();
-                this.gesture = new GestureEngine();
-                this.drawing = new DrawingEngine(canvas);
-                
-                this.running = false;
-                this.fps = 0;
-                this.frameCount = 0;
-                this.lastFpsUpdate = 0;
-                this.simulating = false;
-                
-                this.setupEvents();
-            }
-            
-            Application.prototype.setupEvents = function() {
-                var self = this;
-                
-                document.getElementById('btnStart').addEventListener('click', function() {
-                    self.start('camera');
-                });
-                
-                document.getElementById('btnMouse').addEventListener('click', function() {
-                    self.start('mouse');
-                });
-                
-                window.addEventListener('resize', function() {
-                    self.drawing.resize();
-                });
-                
-                document.addEventListener('keydown', function(e) {
-                    switch(e.key) {
-                        case '1': self.setMode('interaction'); break;
-                        case '2': self.setMode('game'); break;
-                        case '3': self.setMode('drawing'); break;
-                        case '4': self.setMode('keyboard'); break;
-                        case 'h': 
-                            var hud = document.getElementById('hud');
-                            hud.style.opacity = hud.style.opacity === '0' ? '1' : '0';
-                            break;
-                    }
-                });
-            };
-            
-            Application.prototype.start = function(mode) {
-                var self = this;
-                permission.classList.add('hidden');
-                appContainer.classList.add('active');
-                loader.classList.remove('hidden');
-                
-                var startSequence = function() {
-                    updateLoading(5);
-                    
-                    if (mode === 'camera') {
-                        self.camera.init().then(function(ok) {
-                            if (!ok) {
-                                showToast('⚠️', 'استخدام وضع المحاكاة بدلاً من الكاميرا', 'warning');
-                                self.simulating = true;
-                            }
-                            continueInit();
-                        });
-                    } else {
-                        self.simulating = true;
-                        showToast('🖱', 'وضع المحاكاة - حرك الماوس', 'info');
-                        continueInit();
-                    }
-                };
-                
-                var continueInit = function() {
-                    self.vision.init().then(function() {
-                        updateLoading(85);
-                        setTimeout(function() {
-                            updateLoading(100);
-                            setTimeout(function() {
-                                loader.classList.add('hidden');
-                                self.running = true;
-                                self.loop();
-                                showToast('🚀', 'VisionVerse جاهز!', 'success');
-                            }, 400);
-                        }, 300);
-                    });
-                };
-                
-                startSequence();
-            };
-            
-            Application.prototype.setMode = function(mode) {
-                state.mode = mode;
-                var labels = {
-                    'interaction': '🎯 تفاعل',
-                    'game': '🎮 لعبة',
-                    'drawing': '🎨 رسم',
-                    'keyboard': '⌨️ كيبورد'
-                };
-                modeDisplay.textContent = labels[mode] || mode;
-                showToast('🔄', 'وضع ' + mode, 'info');
-            };
-            
-            Application.prototype.loop = function() {
-                var self = this;
-                if (!this.running) return;
-                
-                var now = performance.now();
-                this.frameCount++;
-                
-                // Update FPS
-                if (now - this.lastFpsUpdate > 1000) {
-                    this.fps = this.frameCount;
-                    this.frameCount = 0;
-                    this.lastFpsUpdate = now;
-                    fpsDisplay.textContent = '⚡ ' + this.fps + ' FPS';
-                }
-                
-                // Process camera
-                var frame = this.camera.getFrame();
-                var landmarks = null;
-                
-                if (frame) {
-                    landmarks = this.vision.processFrame(frame);
-                } else if (this.simulating) {
-                    landmarks = this.vision.processFrame(null);
-                }
-                
-                if (landmarks) {
-                    state.landmarks = landmarks;
-                    state.persons = landmarks.persons || 0;
-                    personCount.textContent = state.persons;
-                    statusText.textContent = 'تتبع نشط';
-                    statusDot.className = 'dot active';
-                    
-                    // Process gestures
-                    var gestures = this.gesture.process(landmarks);
-                    var active = this.gesture.getActive();
-                    
-                    if (active) {
-                        var icons = {
-                            'OPEN_HAND': '✋',
-                            'PINCH': '🤏',
-                            'FIST': '✊',
-                            'POINT': '☝️',
-                            'HAND_LEFT': '👈',
-                            'HAND_RIGHT': '👉'
-                        };
-                        gestureIcon.textContent = icons[active.type] || '✋';
-                        gestureLabel.textContent = active.type.replace('_', ' ').toLowerCase();
-                        gestureConfidence.textContent = Math.round(active.confidence * 100) + '%';
-                        gestureIndicator.classList.add('visible');
-                    } else {
-                        gestureIndicator.classList.remove('visible');
-                    }
-                } else {
-                    statusText.textContent = 'انتظار...';
-                    statusDot.className = 'dot';
-                    gestureIndicator.classList.remove('visible');
-                }
-                
-                // Draw
-                this.drawing.draw(landmarks, this.fps);
-                
-                requestAnimationFrame(function() { self.loop(); });
-            };
-            
-            // =============================================================
-            // INIT
-            // =============================================================
-            
-            var visionApp = new Application();
-            
-            console.log('✦ VisionVerse Pro v2.0');
-            console.log('📦 Ready to launch');
-            
-        })();
-    </script>
-<!-- alambrator-footer --><div style="text-align:center;padding:14px 10px;margin:0;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#9ca3af;background:transparent;clear:both"><a href="https://alambrator100k.github.io/" style="color:#ef4444;text-decoration:none;letter-spacing:2px;font-weight:700" target="_self" rel="noopener">&#128081; ALAMBRATOR</a></div>
+    <div id="flash"></div>
+  </div>
+  <div id="dock">
+    <div class="col"><button class="btn" id="bTools" aria-label="الأدوات"><svg class="i"><use href="#i-tools"/></svg></button><span class="lbl">أدوات</span></div>
+    <div class="col"><button class="btn on" id="bDet" aria-label="الكشف"><svg class="i"><use href="#i-eye"/></svg></button><span class="lbl">كشف</span></div>
+    <div class="col"><button class="btn big" id="bSnap" aria-label="صورة"><svg class="i" style="width:30px;height:30px"><use href="#i-cam"/></svg></button><span class="lbl">صورة</span></div>
+    <div class="col"><button class="btn" id="bRec" aria-label="تسجيل"><svg class="i"><use href="#i-rec"/></svg></button><span class="lbl">تسجيل</span></div>
+    <div class="col"><button class="btn" id="bFlip" aria-label="قلب الكاميرا"><svg class="i" viewBox="0 0 24 24"><path d="M20 7h-9a5 5 0 0 0-5 5v1M4 17h9a5 5 0 0 0 5-5v-1"/><path d="M17 4l3 3-3 3M7 20l-3-3 3-3"/></svg></button><span class="lbl">الخلفية</span></div>
+  </div>
+</div>
+
+<div id="sheet">
+  <div id="tabs"></div>
+  <div id="pane"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var video=$('video'),ov=$('ov'),ctx=ov.getContext('2d'),stage=$('stage');
+
+// ---------- state ----------
+var S={
+  facing:'environment', stream:null, track:null, model:null, modelState:'idle',
+  detect:true, mode:'balanced', conf:0.5, showAll:false,
+  classes:{person:true,car:true,truck:true,bus:true,motorcycle:true,bicycle:false},
+  boxes:true, labels:true, trails:false, filled:false, mirrorFront:true,
+  filter:'none', bright:100, contrast:100, sat:100, zoom:1, hwZoom:false,
+  grid:false, sound:false, vibrate:false, motion:false, freeze:false,
+  fpsShow:true
+};
+try{var sv=JSON.parse(localStorage.getItem('vvpro')||'{}');for(var k in sv){if(k in S&&k!=='stream')S[k]=sv[k]}}catch(e){}
+S.stream=null;S.track=null;S.model=null;S.modelState='idle';S.freeze=false;
+function save(){try{var o={};['facing','detect','mode','conf','showAll','classes','boxes','labels','trails','filled','filter','bright','contrast','sat','grid','sound','vibrate','motion'].forEach(function(k){o[k]=S[k]});localStorage.setItem('vvpro',JSON.stringify(o))}catch(e){}}
+
+var AR={person:'شخص',car:'سيارة',truck:'شاحنة',bus:'أتوبيس',motorcycle:'موتوسيكل',bicycle:'عجلة'};
+var VEH={car:1,truck:1,bus:1,motorcycle:1,bicycle:1};
+var COL={person:'#38e1c6',car:'#ffb020',truck:'#ff7a45',bus:'#ff5d9e',motorcycle:'#b48cff',bicycle:'#6cc4ff'};
+
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1800)}
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error('load '+src))};document.head.appendChild(s)})}
+
+// ---------- camera ----------
+function stopStream(){if(S.stream){S.stream.getTracks().forEach(function(t){t.stop()})}S.stream=null;S.track=null}
+function tryGet(cs){return navigator.mediaDevices.getUserMedia(cs)}
+function startCamera(){
+  stopStream();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){return Promise.reject(new Error('المتصفح لا يدعم الكاميرا (لازم HTTPS)'))}
+  var f=S.facing, size={width:{ideal:1280},height:{ideal:720}};
+  var attempts=[
+    {video:Object.assign({facingMode:{exact:f}},size),audio:false},
+    {video:Object.assign({facingMode:{ideal:f}},size),audio:false},
+    {video:{facingMode:f},audio:false},
+    {video:true,audio:false}
+  ];
+  var i=0;
+  function next(){
+    return tryGet(attempts[i]).catch(function(e){
+      if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;
+      i++;if(i>=attempts.length)throw e;return next();
+    });
+  }
+  return next().then(function(st){
+    S.stream=st;S.track=st.getVideoTracks()[0];
+    video.srcObject=st;
+    return video.play().catch(function(){});
+  }).then(function(){
+    var st=S.track.getSettings?S.track.getSettings():{};
+    var actual=st.facingMode;
+    var front=actual?actual==='user':S.facing==='user';
+    S.isFront=front;
+    video.dataset.front=front?'1':'0';
+    var caps=S.track.getCapabilities?S.track.getCapabilities():{};
+    S.caps=caps;S.hwZoom=!!caps.zoom;
+    $('dCam').classList.add('on');
+    $('tCam').textContent=(front?'أمامية':'خلفية')+(st.width?' '+st.width+'x'+st.height:'');
+    $('bFlip').nextElementSibling.textContent=front?'الخلفية':'الأمامية';
+    applyView();buildPane();
+  });
+}
+function flip(){
+  S.facing=S.facing==='environment'?'user':'environment';save();
+  startCamera().catch(function(e){S.facing=S.facing==='environment'?'user':'environment';toast('مفيش كاميرا تانية');startCamera().catch(function(){})});
+}
+
+// ---------- view (filters / zoom / mirror) ----------
+var FILTERS={none:['بدون',''],bw:['أبيض وأسود','grayscale(1)'],sepia:['قديم','sepia(.9)'],invert:['عكس','invert(1)'],cool:['بارد','hue-rotate(180deg) saturate(1.3)'],warm:['دافئ','sepia(.4) saturate(1.5) hue-rotate(-15deg)'],vivid:['حيوي','saturate(1.8) contrast(1.15)'],dramatic:['درامي','contrast(1.5) saturate(.8) brightness(.9)'],noir:['نوار','grayscale(1) contrast(1.6) brightness(.9)'],blur:['ضبابي','blur(3px)'],thermal:['حراري','url(#f-thermal)'],edge:['حواف','url(#f-edge) brightness(2)'],night:['رؤية ليلية','url(#f-night) brightness(1.8) contrast(1.2)']};
+function filterCss(){
+  var parts=['brightness('+S.bright+'%)','contrast('+S.contrast+'%)','saturate('+S.sat+'%)'];
+  var f=FILTERS[S.filter][1];if(f)parts.push(f);
+  return parts.join(' ');
+}
+function mirrored(){return S.isFront&&S.mirrorFront}
+function digitalZoom(){return S.hwZoom?1:S.zoom}
+function applyView(){
+  video.style.filter=filterCss();
+  video.style.transform='scale('+(mirrored()?-digitalZoom():digitalZoom())+','+digitalZoom()+')';
+  $('grid').style.display=S.grid?'block':'none';
+}
+function setHwZoom(z){
+  S.zoom=z;
+  if(S.hwZoom&&S.track){var c=S.caps.zoom;var v=Math.min(c.max,Math.max(c.min,z));S.track.applyConstraints({advanced:[{zoom:v}]}).catch(function(){})}
+  applyView();
+}
+
+// ---------- canvas sizing ----------
+var W=0,H=0,dpr=1;
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  var r=stage.getBoundingClientRect();W=r.width;H=r.height;
+  ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr);
+}
+window.addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+
+// video-space -> screen-space
+function map(){
+  var vw=video.videoWidth||1,vh=video.videoHeight||1;
+  var s=Math.max(W/vw,H/vh)*digitalZoom();
+  return {s:s,ox:(W-vw*s)/2,oy:(H-vh*s)/2,m:mirrored()};
+}
+function pt(M,x,y){var X=M.ox+x*M.s,Y=M.oy+y*M.s;if(M.m)X=W-X;return [X,Y]}
+
+// ---------- model ----------
+function loadModel(){
+  if(S.modelState==='loading'||S.modelState==='ready')return;
+  S.modelState='loading';setModelChip('جاري تحميل النموذج…');
+  var base='https://cdn.jsdelivr.net/npm/';
+  var p=window.cocoSsd?Promise.resolve():loadScript(base+'@tensorflow/tfjs@4.22.0/dist/tf.min.js').then(function(){return loadScript(base+'@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js')});
+  p.then(function(){
+    return tf.setBackend('webgl').catch(function(){return tf.setBackend('cpu')}).then(function(){return tf.ready()});
+  }).then(function(){
+    return cocoSsd.load({base:'lite_mobilenet_v2'});
+  }).then(function(m){
+    S.model=m;S.modelState='ready';
+    return m.detect(tf.zeros([64,64,3],'int32')).catch(function(){});
+  }).then(function(){
+    setModelChip('النموذج: جاهز ('+tf.getBackend()+')');toast('الكشف شغال');
+    if(S.detect)loop();
+  }).catch(function(e){
+    S.modelState='error';setModelChip('فشل تحميل النموذج (تأكد من النت)');
+    S.modelState='error';
+  });
+}
+function setModelChip(t){$('hModel').textContent=t}
+
+// ---------- tracking ----------
+var tracks=[],nextId=1,seen={person:{},vehicle:{}},stats={persons:0,vehicles:0,peakP:0,peakV:0,frames:0,t0:Date.now()};
+function iou(a,b){var x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]),x2=Math.min(a[0]+a[2],b[0]+b[2]),y2=Math.min(a[1]+a[3],b[1]+b[3]);var i=Math.max(0,x2-x1)*Math.max(0,y2-y1);var u=a[2]*a[3]+b[2]*b[3]-i;return u>0?i/u:0}
+function logEv(t){var l=$('log');if(!l)return;var d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ar-EG')+'  '+t;l.insertBefore(d,l.firstChild);while(l.children.length>40)l.removeChild(l.lastChild)}
+var lastAlert=0;
+function alertNew(cls){
+  var now=Date.now();if(now-lastAlert<1500)return;lastAlert=now;
+  if(S.vibrate&&navigator.vibrate)navigator.vibrate(60);
+  if(S.sound)beep(VEH[cls]?520:760);
+}
+var actx;function beep(f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.09)}catch(e){}}
+function update(dets){
+  tracks.forEach(function(t){t.matched=false});
+  dets.forEach(function(d){
+    var best=null,bi=0.25;
+    tracks.forEach(function(t){if(t.matched||t.cls!==d.cls)return;var v=iou(t.target,d.bbox);if(v>bi){bi=v;best=t}});
+    if(best){best.target=d.bbox;best.score=d.score;best.matched=true;best.miss=0;best.age++}
+    else{
+      var t={id:nextId++,cls:d.cls,score:d.score,target:d.bbox,box:d.bbox.slice(),miss:0,age:1,matched:true,trail:[]};
+      tracks.push(t);
+      var g=VEH[d.cls]?'vehicle':'person';
+      seen[g][t.id]=1;
+      logEv('جديد: '+AR[d.cls]+' #'+t.id);alertNew(d.cls);
+    }
+  });
+  tracks.forEach(function(t){if(!t.matched)t.miss++});
+  tracks=tracks.filter(function(t){return t.miss<6});
+  stats.persons=Object.keys(seen.person).length;stats.vehicles=Object.keys(seen.vehicle).length;
+}
+function currentCounts(){
+  var p=0,c=0;tracks.forEach(function(t){if(t.miss>1||t.age<2)return;if(VEH[t.cls])c++;else p++});
+  return [p,c];
+}
+
+// ---------- detection loop ----------
+var det={busy:false,fpsN:0,fpsT:performance.now(),ms:0,running:false};
+var MODES={eco:{gap:260,size:'lite'},balanced:{gap:110},high:{gap:0}};
+function loop(){
+  if(det.running)return;det.running=true;
+  (function step(){
+    if(!S.detect||S.modelState!=='ready'||document.hidden||S.freeze||video.readyState<2){
+      if(!S.detect||S.modelState!=='ready'){det.running=false;return}
+      return setTimeout(step,300);
+    }
+    var t0=performance.now();
+    S.model.detect(video,20,0.35).then(function(res){
+      det.ms=performance.now()-t0;
+      var out=[];
+      res.forEach(function(r){
+        if(r.score<S.conf)return;
+        if(!S.showAll&&!S.classes[r.class])return;
+        out.push({cls:r.class,score:r.score,bbox:r.bbox});
+      });
+      update(out);stats.frames++;
+      var now=performance.now();det.fpsN++;
+      if(now-det.fpsT>1000){$('fps').textContent=Math.round(det.fpsN*1000/(now-det.fpsT))+' FPS';det.fpsN=0;det.fpsT=now}
+      setTimeout(step,Math.max(0,MODES[S.mode].gap-(performance.now()-t0)));
+    }).catch(function(){setTimeout(step,500)});
+  })();
+}
+
+// ---------- motion detection (cheap, no model) ----------
+var mc=document.createElement('canvas');mc.width=48;mc.height=36;var mx=mc.getContext('2d',{willReadFrequently:true}),prev=null;
+function motionTick(){
+  if(!S.motion||video.readyState<2)return;
+  mx.drawImage(video,0,0,48,36);var d=mx.getImageData(0,0,48,36).data,n=0;
+  if(prev){for(var i=0;i<d.length;i+=16){if(Math.abs(d[i]-prev[i])+Math.abs(d[i+1]-prev[i+1])>60)n++}}
+  prev=new Uint8ClampedArray(d);
+  var on=n>10;$('hMot').style.display=S.motion?'':'none';$('hMot').textContent=on?'حركة!':'ساكن';
+  $('hMot').style.color=on?'#ffb020':'';
+}
+setInterval(motionTick,250);
+
+// ---------- render overlay ----------
+var rafId;
+function draw(){
+  rafId=requestAnimationFrame(draw);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  var M=map();
+  tracks.forEach(function(t){
+    for(var i=0;i<4;i++)t.box[i]+=(t.target[i]-t.box[i])*0.35;
+    if(S.trails&&t.miss===0){var c=[t.box[0]+t.box[2]/2,t.box[1]+t.box[3]];t.trail.push(c);if(t.trail.length>30)t.trail.shift()}
+  });
+  if(!S.boxes&&!S.trails)return;
+  var col,b,p1,p2,w,h,x,y;
+  tracks.forEach(function(t){
+    if(t.age<2||t.miss>1)return;
+    col=COL[t.cls]||'#fff';b=t.box;
+    p1=pt(M,b[0],b[1]);p2=pt(M,b[0]+b[2],b[1]+b[3]);
+    x=Math.min(p1[0],p2[0]);y=Math.min(p1[1],p2[1]);w=Math.abs(p2[0]-p1[0]);h=Math.abs(p2[1]-p1[1]);
+    if(S.trails&&t.trail.length>1){
+      ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=.6;ctx.beginPath();
+      t.trail.forEach(function(c,i){var q=pt(M,c[0],c[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.globalAlpha=1;
+    }
+    if(!S.boxes)return;
+    if(S.filled){ctx.fillStyle=col;ctx.globalAlpha=.18;ctx.fillRect(x,y,w,h);ctx.globalAlpha=1}
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin='round';
+    // corner brackets
+    var L=Math.min(18,w/3,h/3);
+    ctx.beginPath();
+    ctx.moveTo(x,y+L);ctx.lineTo(x,y);ctx.lineTo(x+L,y);
+    ctx.moveTo(x+w-L,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+L);
+    ctx.moveTo(x+w,y+h-L);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w-L,y+h);
+    ctx.moveTo(x+L,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+h-L);ctx.stroke();
+    ctx.globalAlpha=.35;ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);ctx.globalAlpha=1;
+    if(S.labels){
+      var txt=(AR[t.cls]||t.cls)+' #'+t.id+' '+Math.round(t.score*100)+'%';
+      ctx.font='600 12px system-ui,sans-serif';var tw=ctx.measureText(txt).width+12;
+      var ly=y-20<0?y+2:y-20;
+      ctx.fillStyle=col;ctx.fillRect(x,ly,tw,18);ctx.fillStyle='#04120f';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,x+6,ly+9);
+    }
+  });
+  var c=currentCounts();
+  if($('nP').textContent!=c[0])$('nP').textContent=c[0];
+  if($('nC').textContent!=c[1])$('nC').textContent=c[1];
+  stats.peakP=Math.max(stats.peakP,c[0]);stats.peakV=Math.max(stats.peakV,c[1]);
+}
+
+// ---------- snapshot / record ----------
+function composite(c2,w,h){
+  var g=c2.getContext('2d'),vw=video.videoWidth,vh=video.videoHeight;
+  var s=Math.max(w/vw,h/vh)*digitalZoom(),dw=vw*s,dh=vh*s;
+  g.save();
+  if('filter' in g){g.filter=filterCss().replace(/url\([^)]*\)/g,'')}
+  if(mirrored()){g.translate(w,0);g.scale(-1,1)}
+  g.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);g.restore();
+  g.drawImage(ov,0,0,w,h);
+}
+function snap(){
+  if(!video.videoWidth)return;
+  var w=ov.width,h=ov.height,c2=document.createElement('canvas');c2.width=w;c2.height=h;composite(c2,w,h);
+  c2.toBlob(function(b){
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='visionverse-'+Date.now()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  },'image/png');
+  var f=$('flash');f.style.transition='none';f.style.opacity=.8;requestAnimationFrame(function(){f.style.transition='opacity .35s';f.style.opacity=0});
+  toast('تم حفظ الصورة');
+}
+var rec={on:false};
+function toggleRec(){
+  if(rec.on){rec.mr.stop();return}
+  if(!window.MediaRecorder||!video.videoWidth){toast('التسجيل مش مدعوم هنا');return}
+  var w=Math.min(ov.width,720),h=Math.round(w*ov.height/ov.width),c2=document.createElement('canvas');c2.width=w;c2.height=h;
+  var chunks=[],st=c2.captureStream(24),mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].filter(function(m){return MediaRecorder.isTypeSupported(m)})[0];
+  var mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:2500000}:undefined);
+  mr.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  mr.onstop=function(){
+    rec.on=false;clearInterval(rec.iv);clearInterval(rec.tm);
+    $('bRec').classList.remove('on');$('hRec').style.display='none';
+    var b=new Blob(chunks,{type:mr.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='visionverse-'+Date.now()+(b.type.indexOf('mp4')>-1?'.mp4':'.webm');document.body.appendChild(a);a.click();a.remove();toast('تم حفظ الفيديو');
+  };
+  mr.start(1000);rec.mr=mr;rec.on=true;var t0=Date.now();
+  rec.iv=setInterval(function(){composite(c2,w,h)},1000/24);
+  rec.tm=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);$('tRec').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)},500);
+  $('bRec').classList.add('on');$('hRec').style.display='';
+}
+
+// ---------- tools sheet ----------
+var TABS=[['det','كشف'],['flt','فلاتر'],['cam','الكاميرا'],['sta','إحصائيات'],['more','المزيد']];
+var curTab='det';
+function sw(id,label,sub,val){return '<div class="row"><div>'+label+(sub?'<small>'+sub+'</small>':'')+'</div><div class="sw'+(val?' on':'')+'" data-sw="'+id+'"></div></div>'}
+function rng(id,label,min,max,step,val){return '<div class="row"><div>'+label+' <small id="v_'+id+'">'+val+'</small></div><input type="range" data-r="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>'}
+function buildTabs(){
+  $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===curTab?'on':'')+'">'+t[1]+'</button>'}).join('');
+}
+function buildPane(){
+  buildTabs();var h='';
+  if(curTab==='det'){
+    h+=sw('detect','تشغيل الكشف','نموذج خفيف يعمل على جهازك',S.detect);
+    h+='<div class="row"><div>السرعة</div><div class="seg" data-seg="mode">'+[['eco','توفير'],['balanced','متوازن'],['high','سريع']].map(function(m){return '<button data-v="'+m[0]+'" class="'+(S.mode===m[0]?'on':'')+'">'+m[1]+'</button>'}).join('')+'</div></div>';
+    h+=rng('conf','حساسية الكشف (الحد الأدنى)',0.2,0.9,0.05,S.conf);
+    h+='<div class="row"><div>الأنواع المطلوبة</div></div><div class="grid">'+Object.keys(AR).map(function(k){return '<button class="tile'+(S.classes[k]?' on':'')+'" data-cls="'+k+'">'+AR[k]+'</button>'}).join('')+'</div>';
+    h+=sw('showAll','كل الأجسام','يظهر أي جسم يعرفه النموذج (80 نوع)',S.showAll);
+    h+=sw('boxes','مربعات الكشف','',S.boxes)+sw('labels','الأسماء والنسب','',S.labels)+sw('filled','تعبئة المربعات','',S.filled)+sw('trails','مسار الحركة','يرسم خط لمسار كل جسم',S.trails);
+  }else if(curTab==='flt'){
+    h+='<div class="grid">'+Object.keys(FILTERS).map(function(k){return '<button class="tile'+(S.filter===k?' on':'')+'" data-flt="'+k+'">'+FILTERS[k][0]+'</button>'}).join('')+'</div>';
+    h+=rng('bright','السطوع',50,180,5,S.bright)+rng('contrast','التباين',50,200,5,S.contrast)+rng('sat','التشبع',0,250,5,S.sat);
+    h+='<button class="act" data-act="resetf">إعادة ضبط الفلاتر</button>';
+  }else if(curTab==='cam'){
+    var zmax=S.hwZoom?S.caps.zoom.max:4,zmin=S.hwZoom?S.caps.zoom.min:1;
+    h+=rng('zoom','الزوم'+(S.hwZoom?' (حقيقي)':' (رقمي)'),zmin,Math.min(zmax,8),0.1,Math.max(zmin,S.zoom));
+    h+=sw('grid','شبكة التصوير','',S.grid)+sw('mirrorFront','مرآة للكاميرا الأمامية','',S.mirrorFront);
+    h+=sw('freeze','تجميد الصورة','',S.freeze);
+    if(S.caps&&S.caps.torch)h+=sw('torch','الفلاش','',!!S.torchOn);
+    h+='<button class="act" data-act="full">ملء الشاشة</button>';
+  }else if(curTab==='sta'){
+    var el=Math.floor((Date.now()-stats.t0)/1000);
+    h+='<div class="stat"><div>أشخاص (مجموع)<b>'+stats.persons+'</b></div><div>مركبات (مجموع)<b>'+stats.vehicles+'</b></div><div>أقصى أشخاص مرة واحدة<b>'+stats.peakP+'</b></div><div>أقصى مركبات مرة واحدة<b>'+stats.peakV+'</b></div><div>مدة الجلسة<b>'+Math.floor(el/60)+':'+('0'+el%60).slice(-2)+'</b></div><div>سرعة الكشف<b>'+Math.round(det.ms)+'ms</b></div></div>';
+    h+='<div id="log">'+'</div><button class="act" data-act="resets">تصفير الإحصائيات</button>';
+  }else{
+    h+=sw('motion','كاشف الحركة','خفيف جدا، بدون نموذج',S.motion);
+    h+=sw('sound','تنبيه صوتي','عند ظهور شخص أو مركبة جديدة',S.sound);
+    h+=sw('vibrate','اهتزاز','',S.vibrate);
+    h+='<button class="act" data-act="reload">إعادة تشغيل الكاميرا</button>';
+    h+='<div class="row"><div><small>كل المعالجة على جهازك ولا يتم رفع أي صورة. النموذج: COCO-SSD Lite عن طريق TensorFlow.js.</small></div></div>';
+  }
+  $('pane').innerHTML=h;
+}
+function setSwitch(id,v){
+  if(id==='torch'){S.torchOn=v;S.track.applyConstraints({advanced:[{torch:v}]}).catch(function(){toast('الفلاش غير متاح')});return}
+  S[id]=v;
+  if(id==='detect'){$('bDet').classList.toggle('on',v);if(v){if(S.modelState==='ready')loop();else loadModel()}}
+  if(id==='freeze'){if(v)video.pause();else video.play()}
+  if(id==='motion'){$('hMot').style.display=v?'':'none'}
+  if(id==='sound'&&v)beep(600);
+  applyView();save();
+}
+$('sheet').addEventListener('click',function(e){
+  var t=e.target.closest('[data-tab],[data-sw],[data-cls],[data-flt],[data-act],[data-seg] button');if(!t)return;
+  if(t.dataset.tab){curTab=t.dataset.tab;buildPane();return}
+  if(t.dataset.sw){var v=!t.classList.contains('on');t.classList.toggle('on',v);setSwitch(t.dataset.sw,v);return}
+  if(t.dataset.cls){S.classes[t.dataset.cls]=!S.classes[t.dataset.cls];t.classList.toggle('on');save();return}
+  if(t.dataset.flt){S.filter=t.dataset.flt;applyView();save();buildPane();return}
+  if(t.parentNode.dataset&&t.parentNode.dataset.seg){S.mode=t.dataset.v;save();buildPane();return}
+  var a=t.dataset.act;
+  if(a==='resetf'){S.filter='none';S.bright=S.contrast=S.sat=100;applyView();save();buildPane()}
+  if(a==='full'){var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}
+  if(a==='resets'){seen={person:{},vehicle:{}};stats={persons:0,vehicles:0,peakP:0,peakV:0,frames:0,t0:Date.now()};buildPane()}
+  if(a==='reload'){startCamera().catch(function(){toast('تعذر تشغيل الكاميرا')})}
+});
+$('sheet').addEventListener('input',function(e){
+  var id=e.target.dataset.r;if(!id)return;var v=parseFloat(e.target.value);
+  $('v_'+id).textContent=v;
+  if(id==='zoom')setHwZoom(v);else{S[id]=v;applyView()}
+  save();
+});
+$('bTools').onclick=function(){var s=$('sheet');s.classList.toggle('open');if(s.classList.contains('open'))buildPane()};
+stage.addEventListener('click',function(){$('sheet').classList.remove('open')});
+$('bDet').onclick=function(){setSwitch('detect',!S.detect);toast(S.detect?'الكشف شغال':'الكشف واقف')};
+$('bSnap').onclick=snap;$('bRec').onclick=toggleRec;$('bFlip').onclick=flip;
+setInterval(function(){if($('sheet').classList.contains('open')&&curTab==='sta'&&document.activeElement===document.body){var l=$('log');var keep=l?l.innerHTML:'';buildPane();if($('log'))$('log').innerHTML=keep}},2000);
+
+// pinch zoom
+var pin=null;
+stage.addEventListener('touchstart',function(e){if(e.touches.length===2){pin={d:dist(e.touches),z:S.zoom}}},{passive:true});
+stage.addEventListener('touchmove',function(e){if(pin&&e.touches.length===2){var z=pin.z*dist(e.touches)/pin.d;var mx=S.hwZoom?S.caps.zoom.max:6,mn=S.hwZoom?S.caps.zoom.min:1;setHwZoom(Math.min(mx,Math.max(mn,z)))}},{passive:true});
+stage.addEventListener('touchend',function(){pin=null});
+function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.detect&&S.modelState==='ready')loop()});
+
+// ---------- boot ----------
+function boot(){
+  $('err').textContent='';$('go').disabled=true;$('go').textContent='جاري التشغيل…';
+  startCamera().then(function(){
+    $('start').style.display='none';resize();draw();
+    if(S.detect)loadModel();
+  }).catch(function(e){
+    $('go').disabled=false;$('go').textContent='حاول تاني';
+    var n=e&&e.name,m='تعذر تشغيل الكاميرا.';
+    if(n==='NotAllowedError')m='الإذن مرفوض. اسمح للكاميرا من إعدادات المتصفح (أيقونة القفل في العنوان) وحاول تاني.';
+    else if(n==='NotFoundError')m='مفيش كاميرا على الجهاز.';
+    else if(n==='NotReadableError')m='الكاميرا مستخدمة في تطبيق تاني. اقفله وحاول تاني.';
+    else if(e&&e.message)m=e.message;
+    $('err').textContent=m;
+  });
+}
+$('go').onclick=boot;
+buildPane();
+$('bDet').classList.toggle('on',S.detect);
+})();
+</script>
 </body>
 </html>
